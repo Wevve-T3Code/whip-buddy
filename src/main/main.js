@@ -275,8 +275,9 @@ function workAreaAnchor() {
 }
 
 function pushActive(force) {
-  if (!lastActive) return   // nothing known yet
-  const info = lastActive
+  // nothing known yet: in "everywhere" mode he can still sit on the desktop
+  const info = lastActive || (settings.follow === "always" ? { supported: false } : null)
+  if (!info) return
   const anyMode = settings.follow === "always" || !info.supported
   const own = info.supported && info.pid === process.pid
   let msg
