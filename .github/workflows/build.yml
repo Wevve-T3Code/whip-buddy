@@ -45,3 +45,38 @@ jobs:
             dist/*.dmg
             dist/*.AppImage
             dist/*.deb
+
+  # Does he stay visible over a full-screen app? Opens a green full-screen
+  # window, takes a screenshot and checks his pixels (src/main/selftest.js).
+  fullscreen-test:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, macos-15-intel]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Settings ("everywhere", no first-start question)
+        shell: bash
+        run: |
+          node -e '
+            const os=require("os"),path=require("path"),fs=require("fs");
+            const dir=process.platform==="win32"?path.join(process.env.APPDATA,"whip-buddy"):path.join(os.homedir(),"Library","Application Support","whip-buddy");
+            fs.mkdirSync(dir,{recursive:true});
+            fs.writeFileSync(path.join(dir,"settings.json"),JSON.stringify({follow:"always",lang:"en",sound:false}));'
+      - name: Full-screen test
+        shell: bash
+        env:
+          WHIP_BUDDY_SELFTEST: ${{ github.workspace }}/selftest
+        run: npx electron . 
+        timeout-minutes: 3
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: fullscreen-test-${{ matrix.os }}
+          path: selftest/

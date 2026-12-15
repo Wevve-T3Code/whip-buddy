@@ -92,15 +92,22 @@ let bot = null, bubble = null, overlay = null, tray = null
 let botVisible = false, whipping = false
 let lastSay = { align: "left" }
 
+// Window level above other apps. On macOS and Windows a full-screen app sits
+// above "floating" windows, so he uses the highest level there; on Linux the
+// compositor rules (pinned, floating) keep him in front.
+const TOP_LEVEL = process.platform === "linux" ? "floating" : "screen-saver"
+
 function baseWindow(opts) {
   const win = new BrowserWindow(Object.assign({
     show: false, frame: false, transparent: true, resizable: false, movable: false,
     minimizable: false, maximizable: false, fullscreenable: false, skipTaskbar: true,
     hasShadow: false, alwaysOnTop: true, focusable: false, backgroundColor: "#00000000",
+    // macOS: a panel may appear over full-screen apps (they live in their own Space)
+    type: process.platform === "darwin" ? "panel" : undefined,
     webPreferences: { preload: PRELOAD, contextIsolation: true, nodeIntegration: false, sandbox: true, backgroundThrottling: false }
   }, opts))
-  win.setAlwaysOnTop(true, "floating")
-  if (process.platform === "darwin") win.setVisibleOnAllWorkspaces(true, { visibleOnFullScreen: true })
+  win.setAlwaysOnTop(true, TOP_LEVEL)
+  if (process.platform === "darwin") win.setVisibleOnAllWorkspaces(true, { visibleOnFullScreen: true, skipTransformProcessType: true })
   win.setMenu(null)
   if (process.env.WHIP_BUDDY_DEBUG) {
     win.webContents.on("console-message", (e) => console.log("[" + (opts.title || "win") + "]", e.message, e.sourceId + ":" + e.lineNumber))
@@ -149,7 +156,18 @@ function placeBubble() {
 
 function setBotVisible(v) {
   botVisible = v
-  if (v) { bot.showInactive(); bubble.showInactive(); placeBubble() } else { bot.hide(); bubble.hide() }
+  if (v) { bot.showInactive(); bubble.showInactive(); placeBubble(); keepOnTop() } else { bot.hide(); bubble.hide() }
+}
+
+// An app that switches to full screen can push itself above other top-most
+// windows (Windows, macOS). Lift him back up whenever the front window changes.
+function keepOnTop() {
+  if (process.platform === "linux") return
+  for (const w of [bot, bubble]) {
+    if (!w || w.isDestroyed() || !w.isVisible()) continue
+    w.setAlwaysOnTop(true, TOP_LEVEL)
+    w.moveTop()
+  }
 }
 
 function sendBot(channel, ...args) { if (bot && !bot.isDestroyed()) bot.webContents.send(channel, ...args) }
@@ -299,8 +317,10 @@ function startWatchers() {
       x: Math.round(info.bounds.x), y: Math.round(info.bounds.y), w: Math.round(info.bounds.w), h: Math.round(info.bounds.h)
     }
     if (lastActive && info.supported && info.pid !== lastActive.pid) lastInput = Date.now()
+    const changed = !lastActive || lastActive.pid !== info.pid || JSON.stringify(lastActive.bounds) !== JSON.stringify(info.bounds)
     lastActive = info
     pushActive(false)
+    if (changed && botVisible) keepOnTop()
   })
   // the work area can change (dock, display) — keep "always" mode in place
   setInterval(() => { if (settings.follow === "always" || !detectSupported) pushActive(false) }, 2000)
@@ -412,7 +432,8 @@ if (!app.requestSingleInstanceLock()) {
     startWatchers()
     screen.on("display-metrics-changed", () => pushActive(true))
     setTimeout(() => handleArgv(process.argv), 1500)
-    askWhereOnFirstStart().catch((e) => console.error("first-start question failed:", e.message))
+    if (process.env.WHIP_BUDDY_SELFTEST) require("./selftest").run({ getBot: () => bot, getVisible: () => botVisible })
+    else askWhereOnFirstStart().catch((e) => console.error("first-start question failed:", e.message))
   })
   app.on("window-all-closed", (e) => e.preventDefault())
 }
