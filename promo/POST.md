@@ -15,7 +15,7 @@ Meet Whip Buddy: a tiny pixel coworker who lives next to your AI chats.
 😴 naps when you're away
 
 Free & open source for Windows, macOS and Linux.
-👉 GitHub: github.com/Konstantin-T3Code/whip-buddy (link in bio)
+👉 GitHub: github.com/Wevve-T3Code/whip-buddy (link in bio)
 ⭐ Leave a star if he made you laugh!
 
 #opensource #github #ai #aiagents #coding #programming #developer #devlife #pixelart #desktoppet #indiedev #buildinpublic #vibecoding #linux #macos #windows
@@ -24,7 +24,7 @@ Free & open source for Windows, macOS and Linux.
 
 My AI agent was taking forever, so I built a tiny pixel coworker I can whip. 💥
 He types along while the AI works, celebrates when it's done, and naps when I'm away.
-Free & open source (Windows, macOS, Linux): https://github.com/Konstantin-T3Code/whip-buddy
+Free & open source (Windows, macOS, Linux): https://github.com/Wevve-T3Code/whip-buddy
 
 ## How people find it on GitHub
 

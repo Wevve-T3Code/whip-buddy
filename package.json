@@ -1,6 +1,6 @@
 {
   "name": "whip-buddy",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "devDependencies": {
     "electron": "^45.7.0",
     "electron-builder": "^26.18.0"
@@ -9,8 +9,8 @@
   "description": "A tiny pixel coworker who lives next to your windows. Whip him, feed him, pet him. Windows, macOS and Linux.",
   "main": "src/main/main.js",
   "license": "MIT",
-  "author": "Konstantin-T3Code",
-  "homepage": "https://github.com/Konstantin-T3Code/whip-buddy",
+  "author": "Wevve-T3Code",
+  "homepage": "https://github.com/Wevve-T3Code/whip-buddy",
   "scripts": {
     "start": "electron .",
     "icons": "node scripts/make-icons.js",
@@ -42,7 +42,8 @@
       ],
       "extendInfo": {
         "LSUIElement": true
-      }
+      },
+      "artifactName": "Whip-Buddy-${version}-universal.${ext}"
     },
     "win": {
       "target": [
@@ -51,7 +52,8 @@
       ]
     },
     "nsis": {
-      "oneClick": true
+      "oneClick": true,
+      "artifactName": "Whip-Buddy-Setup-${version}.${ext}"
     },
     "linux": {
       "target": [
@@ -59,7 +61,15 @@
         "deb"
       ],
       "category": "Utility",
-      "executableName": "whip-buddy"
+      "executableName": "whip-buddy",
+      "maintainer": "Wevve-T3Code <Wevve-T3Code@users.noreply.github.com>"
+    },
+    "artifactName": "Whip-Buddy-${version}.${ext}",
+    "portable": {
+      "artifactName": "Whip-Buddy-${version}-portable.${ext}"
+    },
+    "deb": {
+      "artifactName": "whip-buddy_${version}_${arch}.${ext}"
     }
   },
   "desktopName": "whip-buddy.desktop"

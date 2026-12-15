@@ -276,7 +276,7 @@
     ctx.fillText("Windows · macOS · Linux", W / 2, 1540)
     rrect(90, 1640, 900, 110, 30); ctx.fillStyle = "#2a221d"; ctx.fill()
     ctx.fillStyle = "#f5efe9"; ctx.font = "bold 40px \"Liberation Mono\", monospace"
-    ctx.fillText("github.com/Konstantin-T3Code/whip-buddy", W / 2, 1708)
+    ctx.fillText("github.com/Wevve-T3Code/whip-buddy", W / 2, 1708)
     ctx.restore()
   }
 

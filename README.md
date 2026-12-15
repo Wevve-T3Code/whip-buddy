@@ -33,16 +33,21 @@ Runs on **Windows, macOS and Linux**. Speaks **English and German**. *(Deutsch w
 
 ## Install
 
-**Linux:** download `Whip-Buddy-x.y.z.AppImage` from [Releases](../../releases), make it executable and run it.
+Download the file for your system from [Releases](../../releases/latest):
 
-**Windows and macOS:** ready-made installers are coming soon. Until then, run it from source (below), it takes a minute.
+| System | File |
+|---|---|
+| Windows | `Whip-Buddy-Setup-x.y.z.exe` (installer) or `Whip-Buddy-x.y.z-portable.exe` |
+| macOS | `Whip-Buddy-x.y.z-universal.dmg` (Intel + Apple Silicon) |
+| Linux | `Whip-Buddy-x.y.z.AppImage` (make it executable and run it) or `whip-buddy_x.y.z_amd64.deb` |
+
 (Builds are not code-signed: on Windows click "More info" → "Run anyway"; on macOS right-click → "Open" the first time.
 To let him see which window is in front on macOS, allow **System Settings → Privacy & Security → Accessibility**.)
 
 Run from source (Node.js 22+):
 
 ```sh
-git clone https://github.com/Konstantin-T3Code/whip-buddy
+git clone https://github.com/Wevve-T3Code/whip-buddy
 cd whip-buddy
 npm install
 npm start
@@ -69,7 +74,7 @@ Settings file:
 
 Using an AI coding agent (Claude Code, Codex, Cursor …)? Just tell it, for example:
 
-> "Install Whip Buddy from github.com/Konstantin-T3Code/whip-buddy and make the bot appear **only in T3 Code**
+> "Install Whip Buddy from github.com/Wevve-T3Code/whip-buddy and make the bot appear **only in T3 Code**
 > (not in my browser). Language: German. Start it at login."
 
 Everything it needs is in this README: the `follow` setting, `--cmd=lang --arg=de|en|auto`, and the tray option
@@ -112,7 +117,7 @@ npm run dist:win     # NSIS installer + portable exe (run on Windows)
 npm run dist:mac     # universal dmg (run on macOS)
 ```
 
-`ci/build.yml` is a ready GitHub Actions workflow that builds all three on every `v*` tag. To use it, move it to `.github/workflows/`.
+GitHub Actions (`.github/workflows/build.yml`) builds all three on every push and attaches the installers to the release on every `v*` tag.
 
 ## Privacy
 
@@ -140,7 +145,7 @@ Programme und schickt nichts ins Internet.
 - **Wo er auftaucht:** Tray-Symbol → *Wo soll er sein?* → *Überall* oder nur in einer App (T3 Code, VS Code, Cursor …).
   Jede andere App geht auch: `--cmd=follow --arg=obsidian` oder `"follow"` in der `settings.json` setzen.
 - **Sag es einfach deiner KI**, zum Beispiel:
-  > „Installiere Whip Buddy von github.com/Konstantin-T3Code/whip-buddy. Der Bot soll **nur in T3 Code** erscheinen,
+  > „Installiere Whip Buddy von github.com/Wevve-T3Code/whip-buddy. Der Bot soll **nur in T3 Code** erscheinen,
   > nicht im Browser. Sprache Deutsch, beim Anmelden starten.“
 - **Bedienung:** Klick auf ihn = Peitsche nehmen, schnell schwingen = Knall, einmal klicken = fallen lassen.
   Ziehen = verschieben. Ist das Fenster neben einem anderen gekachelt, sitzt er oben in der Ecke statt vor dem Chat. Drüberfahren = Tasse und Teller. Maus hin und her = streicheln.

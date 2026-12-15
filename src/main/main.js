@@ -285,6 +285,8 @@ function pushActive(force) {
 }
 
 function startWatchers() {
+  // last mouse / window activity, for the idle timer below
+  let lastCursor = null, lastInput = Date.now()
   watchActiveWindow((info) => {
     if (!info.supported && detectSupported) { detectSupported = false; updateTray() }
     if (info.noAccess !== macNoAccess) { macNoAccess = !!info.noAccess; updateTray() }
@@ -301,7 +303,6 @@ function startWatchers() {
   // idle seconds: the system's idle timer, plus cursor movement and window
   // switches (on Wayland the system timer only sees X11 apps)
   const probe = cursorProbe()
-  let lastCursor = null, lastInput = Date.now()
   setInterval(async () => {
     let c = null
     try { c = await probe() } catch (e) { c = null }
