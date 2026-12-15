@@ -1,7 +1,7 @@
 // Whip Buddy: a tiny pixel coworker who lives next to your windows.
 // Main process: windows, tray menu, settings, and the system information
 // the buddy reacts to (active window, idle time, AI agent status).
-const { app, BrowserWindow, Tray, Menu, nativeImage, ipcMain, screen, powerMonitor } = require("electron")
+const { app, BrowserWindow, Tray, Menu, nativeImage, ipcMain, screen, powerMonitor, dialog } = require("electron")
 const fs = require("fs")
 const os = require("os")
 const path = require("path")
@@ -33,7 +33,9 @@ const TARGETS = {
   t3code: { label: "T3 Code", match: ["t3code", "t3 code", "com.t3tools"] },
   vscode: { label: "VS Code", match: ["visual studio code", "vscode", "code - oss", "code-oss"], exact: ["code"] },
   cursor: { label: "Cursor", match: ["cursor"] },
-  claude: { label: "Claude", match: ["claude"] },
+  claude: { label: { de: "Claude (Desktop-App)", en: "Claude (desktop app)" }, match: ["claude"] },
+  browser: { label: { de: "Browser", en: "Browser" }, match: ["chrome", "chromium", "firefox", "brave", "microsoft edge", "librewolf", "vivaldi"],
+    exact: ["msedge", "safari", "arc", "zen", "opera", "zen-browser"] },
   terminal: { label: { de: "Terminal", en: "Terminal" }, match: ["terminal", "iterm", "warp", "ghostty", "alacritty", "kitty", "foot", "konsole", "windowsterminal"] }
 }
 
@@ -57,7 +59,10 @@ const UI = {
 // ── settings and saved state ────────────────────────────────────────
 const SETTINGS_FILE = () => path.join(app.getPath("userData"), "settings.json")
 let settings = { follow: "always", lang: "auto", sound: true, state: {} }
+let firstStart = false, quitting = false
+app.on("before-quit", () => { quitting = true })
 function loadSettings() {
+  firstStart = !fs.existsSync(SETTINGS_FILE())
   try { settings = Object.assign(settings, JSON.parse(fs.readFileSync(SETTINGS_FILE(), "utf8"))) } catch (e) { /* first start */ }
   if (typeof settings.follow !== "string" || !settings.follow.trim()) settings.follow = "always"
 }
@@ -366,6 +371,31 @@ function handleArgv(argv) {
   if (cmd) command(cmd, get("arg"))
 }
 
+// First start (no settings file yet, e.g. installed by hand): ask once where
+// he should live. An AI that installs him writes settings.json first, so
+// this question only appears when nobody has answered it yet.
+async function askWhereOnFirstStart() {
+  if (!firstStart || process.argv.some((a) => a.startsWith("--cmd=follow"))) return
+  const keys = ["t3code", "vscode", "browser", "claude", "always"]
+  const de = lang() === "de"
+  const res = await dialog.showMessageBox({
+    type: "question",
+    title: "Whip Buddy",
+    message: de ? "Wo soll Whip Buddy sein?" : "Where should Whip Buddy live?",
+    detail: de ? "Er erscheint nur, wenn die gewählte App vorne ist. Du kannst das jederzeit im Tray-Menü unter „Wo soll er sein?“ ändern."
+      : "He only shows up while the app you pick is in front. You can change it any time in the tray menu under \"Where should he live?\".",
+    buttons: keys.map(label),
+    defaultId: 0,
+    cancelId: keys.length - 1,
+    noLink: true
+  })
+  if (quitting) return   // closed by quitting: ask again next time
+  settings.follow = keys[res.response] || "always"
+  saveSettings()
+  pushActive(true)
+  updateTray()
+}
+
 // ── start ───────────────────────────────────────────────────────────
 if (!app.requestSingleInstanceLock()) {
   app.quit()
@@ -382,6 +412,7 @@ if (!app.requestSingleInstanceLock()) {
     startWatchers()
     screen.on("display-metrics-changed", () => pushActive(true))
     setTimeout(() => handleArgv(process.argv), 1500)
+    askWhereOnFirstStart().catch((e) => console.error("first-start question failed:", e.message))
   })
   app.on("window-all-closed", (e) => e.preventDefault())
 }

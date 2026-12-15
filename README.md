@@ -55,7 +55,7 @@ npm start
 
 ## Choose where he appears
 
-Tray icon → **Where should he live?** → *Everywhere*, *T3 Code*, *VS Code*, *Cursor*, *Claude*, *Terminal*.
+Tray icon → **Where should he live?** → *Everywhere*, *T3 Code*, *VS Code*, *Cursor*, *Claude (desktop app)*, *Browser*, *Terminal*.
 
 Any other app works too: set `"follow"` in the settings file to a part of the app's name or window title
 (for example `"obsidian"`, `"figma"`, `"slack"`), or run:
@@ -72,13 +72,15 @@ Settings file:
 
 ### Let your AI set it up
 
-Using an AI coding agent (Claude Code, Codex, Cursor …)? Just tell it, for example:
+Using an AI agent (Claude Code, Codex, Cursor …)? Just tell it:
 
-> "Install Whip Buddy from github.com/Wevve-T3Code/whip-buddy and make the bot appear **only in T3 Code**
-> (not in my browser). Language: German. Start it at login."
+> "Install Whip Buddy from github.com/Wevve-T3Code/whip-buddy"
 
-Everything it needs is in this README: the `follow` setting, `--cmd=lang --arg=de|en|auto`, and the tray option
-"Start at login".
+It first asks you where he should appear (**T3 Code, VS Code, browser, Claude desktop app** or everywhere),
+which language you want and whether he should start at login. Then it installs everything.
+The steps for the AI are in [AGENTS.md](AGENTS.md).
+
+Installed by hand? On the first start he asks you the same question in a small window.
 
 ## Commands
 
@@ -142,10 +144,10 @@ Programme und schickt nichts ins Internet.
 
 - **Installieren:** Datei für dein System unter [Releases](../../releases) herunterladen (siehe Tabelle oben).
 - **Sprache:** Tray-Symbol → *Sprache* → Deutsch (oder `--cmd=lang --arg=de`).
-- **Wo er auftaucht:** Tray-Symbol → *Wo soll er sein?* → *Überall* oder nur in einer App (T3 Code, VS Code, Cursor …).
+- **Wo er auftaucht:** Tray-Symbol → *Wo soll er sein?* → *Überall* oder nur in einer App (T3 Code, VS Code, Browser, Claude …).
   Jede andere App geht auch: `--cmd=follow --arg=obsidian` oder `"follow"` in der `settings.json` setzen.
-- **Sag es einfach deiner KI**, zum Beispiel:
-  > „Installiere Whip Buddy von github.com/Wevve-T3Code/whip-buddy. Der Bot soll **nur in T3 Code** erscheinen,
-  > nicht im Browser. Sprache Deutsch, beim Anmelden starten.“
+- **Sag es einfach deiner KI:** „Installiere Whip Buddy von github.com/Wevve-T3Code/whip-buddy“. Sie fragt dich zuerst,
+  wo er sein soll (**T3 Code, VS Code, Browser, Claude-Desktop-App** oder überall), welche Sprache und ob er beim
+  Anmelden starten soll. Selbst installiert? Dann fragt er dich beim ersten Start in einem kleinen Fenster.
 - **Bedienung:** Klick auf ihn = Peitsche nehmen, schnell schwingen = Knall, einmal klicken = fallen lassen.
   Ziehen = verschieben. Ist das Fenster neben einem anderen gekachelt, sitzt er oben in der Ecke statt vor dem Chat. Drüberfahren = Tasse und Teller. Maus hin und her = streicheln.
