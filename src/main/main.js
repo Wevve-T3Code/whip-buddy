@@ -344,15 +344,15 @@ function startWatchers() {
     let sys = Infinity
     try { sys = powerMonitor.getSystemIdleTime() } catch (e) { /* unsupported */ }
     const now = Date.now()
-    if (sys <= 1 && now - lastCursorMoveAt > 1200) typingUntil = now + 2500
+    if (sys < 1 && now - lastCursorMoveAt > 500) typingUntil = now + 700
     const isTyping = now < typingUntil
     if (isTyping !== typing) { typing = isTyping; sendBot("bot:typing", typing) }
     // "bot:idle" once per second is enough
-    if (++tick % 2 === 0) {
+    if (++tick % 4 === 0) {
       const sinceCursor = Math.floor((now - lastInput) / 1000)
       sendBot("bot:idle", Math.min(sys, sinceCursor))
     }
-  }, 500)
+  }, 250)
 
   watchAgents((a) => sendBot("bot:agents", a))
 }
