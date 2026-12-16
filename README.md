@@ -5,7 +5,7 @@
 **Your AI agent is thinking way too long? Whip the little guy.**
 
 Whip Buddy is a tiny pixel coworker who sits next to your chats while your AI writes code. He types on his laptop while
-the agent works, throws a party when it's done, falls asleep when you leave, and complains (loudly, in speech bubbles)
+you type, falls asleep when you don't, throws a party when the agent is done, and complains (loudly, in speech bubbles)
 when you crack the whip. Give him coffee and pizza and he'll forgive you.
 
 It started as a joke on my Linux desktop and turned into a little desktop pet for everyone. It's just for fun:
@@ -26,7 +26,7 @@ Runs on **Windows, macOS and Linux**. Speaks **English and German**. *(Deutsch w
   Window titles stay on your computer and are never sent anywhere.
 - **Coffee and food:** hover over him, click the cup or the plate. He gets hungry while you work.
 - **Petting:** move the mouse back and forth over him.
-- **AI status (T3 Code):** types on a laptop while an agent works, shows "!" when it waits for you, and throws a party when it's done.
+- **AI status (T3 Code):** types on his laptop while you type, sleeps when you don't, shows "!" when an agent waits for you, and throws a party when it's done.
 - **Break reminder** after ~50 minutes in a row, **daily stats** when you hover, a Santa hat in December.
 - Drag him anywhere; he remembers the spot. When the app shares the screen with another window (tiled side by side),
   he moves to a top corner so he doesn't sit on your chat input, and remembers a separate spot for that.
@@ -138,7 +138,7 @@ Not affiliated with Anthropic or T3 Code.
 **Deine KI braucht mal wieder ewig? Dann gib dem Kleinen die Peitsche.**
 
 Whip Buddy ist ein kleiner Pixel-Mitarbeiter, der neben deinen Chats sitzt, während deine KI programmiert. Er tippt mit,
-solange der Agent arbeitet, feiert, wenn er fertig ist, schläft ein, wenn du weg bist, und beschwert sich in Sprechblasen,
+solange du tippst, schläft ein, wenn du nicht tippst, zeigt "!", wenn ein Agent auf dich wartet, feiert, wenn er fertig ist, und beschwert sich in Sprechblasen,
 wenn die Peitsche knallt. Mit Kaffee und Pizza verzeiht er dir alles. Nur zum Spaß: Er tippt nie etwas in andere
 Programme und schickt nichts ins Internet.
 

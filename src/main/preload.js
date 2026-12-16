@@ -19,6 +19,7 @@ contextBridge.exposeInMainWorld("buddy", {
   onSettings: on("bot:settings"),
   onActive: on("bot:active"),
   onIdle: on("bot:idle"),
+  onTyping: on("bot:typing"),
   onAgents: on("bot:agents"),
   onWhip: on("bot:whip"),
   onCommand: on("bot:command"),

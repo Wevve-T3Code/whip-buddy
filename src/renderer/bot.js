@@ -1,7 +1,7 @@
 // The buddy's brain: mood, emotes, reactions. Runs in the small bot window.
 // The main process tells it which window is active, how long you have been
-// idle and whether an AI agent is working; it tells the main process where
-// to put the window and what to say.
+// idle, whether you are typing and whether an AI agent waits; it tells the
+// main process where to put the window and what to say.
 /* global Persona, BotArt, buddy */
 (function () {
   // window layout: the 118 x 98 "holder" sits inside a slightly larger window
@@ -33,6 +33,7 @@
   var activeName = "", activeTitle = "", activeBounds = null
   var idleSec = 0
   var agentRuns = 0, agentWaiting = 0, doneUnseen = false
+  var userTyping = false, lastTypedAt = Date.now(), sleepFromIdle = false
 
   // live state
   var whipping = false
@@ -141,7 +142,7 @@
     startEmote("party", false)
     say(line || P.pick(P.L.celebrate))
     // fall back asleep afterwards if you are still away
-    if (isIdle() && agentRuns === 0) setTimeout(function () { if (isIdle() && emote === "") startEmote("sleep", false) }, 3200)
+    if (isIdle() && !userTyping) setTimeout(function () { if (isIdle() && emote === "") { startEmote("sleep", false); sleepFromIdle = true } }, 3200)
   }
 
   // ── getting hit ─────────────────────────────────────────────────
@@ -352,14 +353,36 @@
     idleSec = sec
     var idle = isIdle(), longIdle = sec >= 300
     if (idle && !wasIdle) {
-      if (!whipping && !fleeing && !returning && agentRuns === 0) startEmote("sleep", false)
+      if (!whipping && !fleeing && !returning && agentWaiting === 0) { startEmote("sleep", false); sleepFromIdle = true }
     } else if (!idle && wasIdle && emote === "sleep") {
       endEmote()
-      say(P.pick(P.L.backFromIdle))
+      if (sleepFromIdle) say(P.pick(P.L.backFromIdle))
+      sleepFromIdle = false
     }
     if (!longIdle && wasLongIdle) streakStart = now()
     wasIdle = idle; wasLongIdle = longIdle
   }
+
+  // ── typing: he types on his laptop while you type ───────────────
+  // the main process sends true/false when it notices keys (and no cursor movement)
+  function laptopTyping() { return userTyping && targetFocused && visible }
+  function onTyping(v) {
+    userTyping = !!v
+    if (userTyping) {
+      lastTypedAt = now()
+      // a short nap (not from the 60 s idle rule) ends silently
+      if (emote === "sleep" && !sleepFromIdle) endEmote()
+    }
+    invalidate()
+  }
+  // falls asleep after 20 s without typing, when nothing else is going on
+  setInterval(function () {
+    if (userTyping) lastTypedAt = now()
+    if (!visible || userTyping || emote !== "" || busy() || agentWaiting > 0) return
+    if (now() - lastTypedAt < 20000) return
+    startEmote("sleep", false)
+    sleepFromIdle = false
+  }, 1000)
 
   // ── AI agent status (T3 Code) ───────────────────────────────────
   function onAgents(a) {
@@ -375,7 +398,7 @@
 
   // ── timers ──────────────────────────────────────────────────────
   setInterval(function () {   // emote animation frames
-    if (emote !== "" || agentRuns > 0 || agentWaiting > 0) { emoteFrame++; invalidate() }
+    if (emote !== "" || laptopTyping() || agentWaiting > 0) { emoteFrame++; invalidate() }
   }, 300)
   setInterval(function () {   // running legs
     if (fleeing || returning) { legFrame = 1 - legFrame; invalidate() } else if (legFrame) { legFrame = 0; invalidate() }
@@ -449,7 +472,7 @@
     ctx.scale(1 + 0.12 * hurt, 1 - 0.14 * hurt)
     ctx.translate(-HOLDER_W / 2, -HOLDER_H)
     BotArt.drawBot(ctx, {
-      hurt: hurt, emote: emote, frame: emoteFrame, working: agentRuns > 0, waiting: agentWaiting > 0,
+      hurt: hurt, emote: emote, frame: emoteFrame, working: laptopTyping(), waiting: agentWaiting > 0,
       legFrame: legFrame, lookDir: lookDir, food: foodKind, christmas: christmas(), newYear: newYear()
     })
     ctx.restore()
@@ -528,6 +551,7 @@
   })
   buddy.onActive(onActive)
   buddy.onIdle(onIdle)
+  buddy.onTyping(onTyping)
   buddy.onAgents(onAgents)
   buddy.onWhip(function (ev) {
     if (ev.type === "crack") onCrack()

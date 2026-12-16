@@ -328,16 +328,31 @@ function startWatchers() {
 
   // idle seconds: the system's idle timer, plus cursor movement and window
   // switches (on Wayland the system timer only sees X11 apps)
+  // typing: the system idle timer is (nearly) zero while keys are pressed and the
+  // cursor is still; no keyboard hooks, so this is only a guess from those two
   const probe = cursorProbe()
+  let lastCursorMoveAt = Date.now(), typing = false, typingUntil = 0, tick = 0
   setInterval(async () => {
     let c = null
     try { c = await probe() } catch (e) { c = null }
-    if (c && c !== lastCursor) { if (lastCursor !== null) lastInput = Date.now(); lastCursor = c }
+    if (!c) { try { const p = screen.getCursorScreenPoint(); c = p.x + "," + p.y } catch (e) { c = null } }
+    if (c && c !== lastCursor) {
+      if (lastCursor !== null) lastInput = Date.now()
+      lastCursor = c
+      lastCursorMoveAt = Date.now()
+    }
     let sys = Infinity
     try { sys = powerMonitor.getSystemIdleTime() } catch (e) { /* unsupported */ }
-    const sinceCursor = Math.floor((Date.now() - lastInput) / 1000)
-    sendBot("bot:idle", Math.min(sys, sinceCursor))
-  }, 1000)
+    const now = Date.now()
+    if (sys <= 1 && now - lastCursorMoveAt > 1200) typingUntil = now + 2500
+    const isTyping = now < typingUntil
+    if (isTyping !== typing) { typing = isTyping; sendBot("bot:typing", typing) }
+    // "bot:idle" once per second is enough
+    if (++tick % 2 === 0) {
+      const sinceCursor = Math.floor((now - lastInput) / 1000)
+      sendBot("bot:idle", Math.min(sys, sinceCursor))
+    }
+  }, 500)
 
   watchAgents((a) => sendBot("bot:agents", a))
 }

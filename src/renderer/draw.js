@@ -76,7 +76,7 @@
       part(12, 1, 0.15, 0, 1.7, 0.3, "#6b3e26")
       part(12 + (f % 2), -0.2 - (f % 2) * 0.5, 0.3, 0, 0.4, 0.9, "rgba(220,225,230,0.8)")
     }
-    // laptop and thinking dots while an AI agent works
+    // laptop and thinking dots while you type in the followed app
     if (working) {
       part(3, 3, 0, 0.1, 6, 1.3, "#b9c1c9")
       part(2, 4, 0.5, 0.4, 7, 0.35, "#8d959e")
